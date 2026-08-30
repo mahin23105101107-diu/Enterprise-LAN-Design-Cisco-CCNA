@@ -1,0 +1,225 @@
+1️⃣ VTP SERVER — CORE
+enable
+conf t
+
+hostname server
+
+vtp mode server
+vtp domain CCNA
+vtp password 123
+exit
+
+
+2️⃣ VTP CLIENT 1
+enable
+conf t
+
+hostname client1
+
+vtp mode client
+vtp domain CCNA
+vtp password 123
+exit
+
+
+3️⃣ VTP CLIENT 2
+enable
+configure terminal
+
+hostname client2
+
+vtp mode client
+vtp domain CCNA
+vtp password 123
+exit
+
+
+4️⃣ ETHERCHANNEL —CORE ↔ CLIENT 1
+
+CORE
+
+int range fa0/1-3
+channel-group 1 mode active
+exit
+
+interface port-channel 1
+switchport mode trunk
+exit
+
+
+CLIENT 1
+
+interface range fa0/1-3
+channel-group 1 mode active
+exit
+
+interface port-channel 1
+switchport mode trunk
+exit
+
+
+5️⃣ ETHERCHANNEL —CORE ↔ CLIENT 2
+
+CORE
+
+interface range fa0/4-6
+channel-group 2 mode active
+exit
+
+interface port-channel 2
+switchport mode trunk
+exit
+
+CLIENT 2
+
+interface range fa0/1-3
+channel-group 2 mode active
+exit
+
+interface port-channel 2
+switchport mode trunk
+exit
+
+
+
+6️⃣ VLAN CREATE — CORE
+
+vlan 10
+name HR
+exit
+
+vlan 20
+name IT
+exit
+
+vlan 30
+name Finance
+exit
+
+
+7️⃣ ACCESS VLAN — CLIENT 1
+
+interface fa0/4
+switchport mode access
+switchport access vlan 10
+exit
+
+interface fa0/5
+switchport mode access
+switchport access vlan 20
+exit
+
+interface fa0/6
+switchport mode access
+switchport access vlan 30
+exit
+
+
+8️⃣ ACCESS VLAN — CLIENT 2
+
+interface fa0/4
+switchport mode access
+switchport access vlan 10
+exit
+
+interface fa0/5
+switchport mode access
+switchport access vlan 20
+exit
+
+interface fa0/6
+switchport mode access
+switchport access vlan 30
+exit
+
+
+9️⃣ TRUNK — CORE ↔ ROUTER
+
+interface fa0/7
+switchport mode trunk
+switchport trunk allowed vlan 10,20,30
+
+
+🔟 INTER-VLAN ROUTING — ROUTER
+
+enable
+configure terminal
+
+hostname Router
+
+interface gig 0/0
+no shutdown
+exit
+
+VLAN 10
+
+interface gig0/0.10
+encapsulation dot1Q 10
+ip address 172.31.10.1 255.255.255.0
+exit
+
+VLAN 20
+
+interface gig0/0.20
+encapsulation dot1Q 20
+ip address 172.31.20.1 255.255.255.0
+exit
+
+VLAN 30
+
+interface gig0/0.30
+encapsulation dot1Q 30
+ip address 172.31.30.1 255.255.255.0
+exit
+
+
+1️⃣1️⃣ PORT SECURITY — CLIENT 1
+
+interface range fa0/4-6
+
+switchport mode access
+switchport port-security
+switchport port-security maximum 1
+switchport port-security mac-address sticky
+switchport port-security violation shutdown
+
+exit
+
+1️⃣2️⃣ PORT SECURITY — CLIENT 2
+interface range fa0/4-6
+
+switchport mode access
+switchport port-security
+switchport port-security maximum 1
+switchport port-security mac-address sticky
+switchport port-security violation shutdown
+
+exit
+
+
+1️⃣3️⃣ ROUTER PASSWORD
+
+enable
+configure terminal
+
+enable secret cisco
+
+line console 0
+password cisco
+login
+exit
+
+line vty 0 4
+password cisco
+login
+exit
+
+
+1️⃣5️⃣ FINAL CHECK
+
+VTP - do show vtp status
+VLAN - do show vlan brief
+Trunk - do show interfaces trunk
+EtherChannel - do show etherchannel summary
+Port Security - do show port-security
+Router Interface - do show ip interface brief
